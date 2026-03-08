@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AgriAI</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app">
+
+        <!-- Top Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="app-logo"><i class="fas fa-leaf"></i></div>
+                <span class="app-name">AgriAI</span>
+            </div>
+            <div class="header-right">
+                <div class="lang-pill" id="lang-display">EN</div>
+            </div>
+        </header>
+
+        <!-- Page Container -->
+        <main class="app-main" id="page-container">
+
+            <!-- Home Page -->
+            <section id="home-page" class="page active">
+                <div class="hero-banner">
+                    <div class="hero-icon"><i class="fas fa-seedling"></i></div>
+                    <h1 data-i18n="hero_title">Healthy Crops,<br>Happy Farmers</h1>
+                    <p data-i18n="hero_subtitle">Expert agricultural advice and disease detection at your fingertips.</p>
+                </div>
+
+                <div class="section-label">Quick Actions</div>
+                <div class="action-grid">
+                    <div class="action-card primary-card" data-page="prediction">
+                        <div class="action-icon-wrap"><i class="fas fa-camera"></i></div>
+                        <div class="action-text">
+                            <h3 data-i18n="action_scan_title">Scan Plant</h3>
+                            <p data-i18n="action_scan_desc">Diagnose disease instantly</p>
+                        </div>
+                        <i class="fas fa-chevron-right action-arrow"></i>
+                    </div>
+                    <div class="action-card accent-card" data-page="chatbot">
+                        <div class="action-icon-wrap"><i class="fas fa-comments"></i></div>
+                        <div class="action-text">
+                            <h3 data-i18n="action_chat_title">Ask Agri-AI</h3>
+                            <p data-i18n="action_chat_desc">Get farming advice</p>
+                        </div>
+                        <i class="fas fa-chevron-right action-arrow"></i>
+                    </div>
+                </div>
+
+                <div class="section-label">Supported Crops</div>
+                <div class="crops-row">
+                    <div class="crop-chip"><i class="fas fa-circle"></i> Tomato</div>
+                    <div class="crop-chip"><i class="fas fa-circle"></i> Pepper</div>
+                </div>
+
+                <div class="tip-card">
+                    <i class="fas fa-lightbulb"></i>
+                    <p>Tip: Take photos in good lighting for the best diagnosis results.</p>
+                </div>
+            </section>
+
+            <!-- Prediction Page -->
+            <section id="prediction-page" class="page">
+                <div class="page-header">
+                    <h2 data-i18n="title_prediction">Plant Diagnosis</h2>
+                </div>
+
+                <div id="upload-section">
+                    <div class="drop-zone" id="drop-zone">
+                        <div class="upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                        <p class="upload-title" data-i18n="upload_text">Upload a leaf photo</p>
+                        <p class="upload-hint">JPG or PNG</p>
+                        <input type="file" id="file-input" accept="image/*" hidden>
+                        <button class="btn-upload" onclick="document.getElementById('file-input').click()" data-i18n="upload_btn">
+                            <i class="fas fa-image"></i> Select Image
+                        </button>
+                    </div>
+                </div>
+
+                <div class="processing-state hidden" id="processing-state">
+                    <div class="processing-card">
+                        <div class="spinner"></div>
+                        <p data-i18n="analyzing_text">Analyzing your plant...</p>
+                    </div>
+                </div>
+
+                <div class="hidden" id="result-section">
+                    <div class="result-image-card">
+                        <img id="result-preview" src="" alt="Scan Preview">
+                        <div class="result-img-overlay">
+                            <div id="status-badge" class="badge"></div>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <h3 id="disease-name"></h3>
+                        <div class="confidence-row">
+                            <span data-i18n="result_confidence">Confidence</span>
+                            <span id="confidence-value" class="conf-pct">0%</span>
+                        </div>
+                        <div class="confidence-bar"><div id="confidence-fill"></div></div>
+                        <p id="simplified-explanation" class="explanation-text"></p>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="card-title-row">
+                            <i class="fas fa-prescription-bottle-alt"></i>
+                            <h4 data-i18n="result_treatment">Treatment Plan</h4>
+                        </div>
+                        <div id="treatment-content" class="treatment-content"></div>
+                    </div>
+
+                    <div class="section-label" data-i18n="result_products">Recommended Products</div>
+                    <div class="product-scroll" id="product-grid"></div>
+
+                    <button class="btn-new-scan" onclick="app.resetPrediction()">
+                        <i class="fas fa-redo"></i> <span data-i18n="btn_new_scan">New Scan</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Chatbot Page -->
+            <section id="chatbot-page" class="page">
+                <div class="page-header">
+                    <h2 data-i18n="title_chatbot">AI Assistant</h2>
+                    <span class="online-badge">Online</span>
+                </div>
+                <div class="chat-wrap">
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="message model">
+                            <div class="msg-avatar"><i class="fas fa-leaf"></i></div>
+                            <div class="bubble" data-i18n="chat_welcome">Hello! I'm AgriAI. How can I help with your crops today?</div>
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" id="chat-input" placeholder="Ask about your crops..." data-i18n-placeholder="chat_placeholder">
+                        <button id="send-btn"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Page -->
+            <section id="settings-page" class="page">
+                <div class="page-header">
+                    <h2 data-i18n="settings_title">Settings</h2>
+                </div>
+
+                <div class="settings-card">
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-icon"><i class="fas fa-globe"></i></div>
+                            <div>
+                                <p class="setting-label" data-i18n="lang_select_label">Language</p>
+                                <p class="setting-hint">App display language</p>
+                            </div>
+                        </div>
+                        <select id="lang-select" class="lang-select">
+                            <option value="en">English</option>
+                            <option value="fr">Français</option>
+                            <option value="ar">العربية</option>
+                            <option value="darija">Darija</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="about-card">
+                    <div class="about-logo"><i class="fas fa-leaf"></i></div>
+                    <p class="about-name">AgriAI</p>
+                    <p class="about-version">Plant Health Assistant v1.0</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" data-page="home">
+                <i class="fas fa-home"></i>
+                <span data-i18n="nav_home">Home</span>
+            </div>
+            <div class="nav-item" data-page="prediction">
+                <i class="fas fa-camera"></i>
+                <span data-i18n="nav_prediction">Scan</span>
+            </div>
+            <div class="nav-item" data-page="chatbot">
+                <i class="fas fa-comments"></i>
+                <span data-i18n="nav_chatbot">Chat</span>
+            </div>
+            <div class="nav-item" data-page="settings">
+                <i class="fas fa-cog"></i>
+                <span data-i18n="nav_settings">Settings</span>
+            </div>
+        </nav>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
